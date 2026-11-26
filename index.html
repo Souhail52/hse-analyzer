@@ -1191,7 +1191,7 @@ async function extractDocs(files){
       }
       await archive.close();
     }catch(e){
-      L(`      <span class="inf">⚠ RAR non supporté: ${e.message}</span>`);
+      L(`      <span class="dim">↪ RAR lu par le serveur (aperçu local indisponible)</span>`);
     }
   }
   async function fromZip(zipObj){
@@ -1274,6 +1274,9 @@ async function analyze(files){
   P(60);
   L('Envoi au serveur OCR + pdfplumber...','inf');
   L('(Premier appel : 30-60s si le serveur est endormi)','dim');
+  L('Analyse serveur : 2 à 8 min selon le nombre de documents scannés — laissez la page ouverte.','dim');
+  const _t0=Date.now(); L('<span id="srv-timer">⏱ 0 s écoulées</span>','dim');
+  const _tick=setInterval(()=>{const el=document.getElementById('srv-timer'); if(el){const s=Math.round((Date.now()-_t0)/1000); el.textContent=`⏱ ${Math.floor(s/60)} min ${s%60} s écoulées`;}},1000);
 
   let apiOk=false;
   try {
@@ -1282,7 +1285,7 @@ async function analyze(files){
     const srcFile=[...files].find(f=>f.name.toLowerCase().endsWith('.zip'))||files[0];
     fd.append('file', srcFile);
 
-    const res=await fetch(API_URL+'/analyze',{method:'POST',body:fd});
+    let res; try{ res=await fetch(API_URL+'/analyze',{method:'POST',body:fd}); } finally { clearInterval(_tick); }
     if(!res.ok){
       let msg='HTTP '+res.status;
       try{const e=await res.json(); if(e.error) msg+=' : '+e.error;
