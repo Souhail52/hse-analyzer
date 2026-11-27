@@ -1311,12 +1311,13 @@ async function analyze(files){
     apiOk=true;
 
   } catch(err) {
-    L(`<span class="inf">⚠ Serveur indisponible (${err.message}) — fallback local...</span>`);
-    P(80);
-    const{scores,justifs,total,note}=scoreDocs(docs);
-    _rpt={suppName,scores,justifs,total,note,isFallback:true};
-    L(`<span class="inf">Score local : ${note.toFixed(2)}/20 (mots-clés seulement)</span>`);
+    // Pas de note locale : sans OCR ni lecture des RAR, elle serait fausse (ex. 4,17 au lieu de 12,86).
     P(100);
+    L(`<span class="inf">✗ Analyse impossible : ${err.message}</span>`);
+    L(`<span class="dim">Aucune note n'est affichée pour éviter un résultat erroné. Le serveur peut être en redémarrage : réessayez dans 1 à 2 minutes.</span>`);
+    window._retryFiles=files;
+    L(`<button class="btn-retry" onclick="analyze(window._retryFiles)" style="margin-top:8px;padding:8px 16px;border-radius:8px;border:1px solid #16A34A;background:#16A34A;color:#fff;font-weight:600;cursor:pointer">↻ Relancer l'analyse</button>`);
+    return;
   }
 
   setTimeout(()=>renderResults(_rpt),300);
